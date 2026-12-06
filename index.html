@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TradePulse AI — AI 交易复盘与情绪体检 | Trade Review & Behavioral Audit</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">TP</div>
+        <div>
+          <div class="brand-name">TradePulse <span class="badge-ai">AI</span></div>
+          <div class="brand-sub" data-i18n="brandSub">本地隐私 · AI 交易复盘与情绪体检</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="privacy-pill" data-i18n="privacyPill">🔒 100% 浏览器本地解析，交割单永不上传</span>
+        <span id="proStatusBadge" class="pro-active-badge hidden" data-i18n="proActiveBadge">✨ Pro 已激活</span>
+        <button id="langToggle" class="btn btn-ghost">EN / 中文</button>
+        <button id="openPricingBtn" class="btn btn-primary" data-i18n="upgradePro">升级 Pro / 激活码</button>
+      </div>
+    </header>
+
+    <!-- Hero & Import Bar -->
+    <section class="hero-import">
+      <div class="hero-copy">
+        <h1 data-i18n="heroTitle">找出让你亏钱的“情绪税”，把每一次复盘变成稳定盈利</h1>
+        <p data-i18n="heroDesc">
+          拖入美股券商（IBKR / 富途 / 老虎 / Robinhood）或加密货币交易所（Binance / OKX / Bybit）交割单 CSV，3 秒识别报复性交易、死扛亏损、情绪加仓与时间黑洞。
+        </p>
+      </div>
+
+      <div id="dropZone" class="drop-zone">
+        <input type="file" id="csvFileInput" accept=".csv,text/csv" hidden />
+        <div class="drop-icon">📊</div>
+        <div class="drop-title" data-i18n="dropTitle">拖拽 CSV 交割单到此处，或点击上传</div>
+        <div class="drop-hint" data-i18n="dropHint">自动识别标准/美股/币安/OKX 字段，也支持导入 Quant Engine 模拟盘日志</div>
+        <div class="sample-buttons">
+          <button id="uploadBtn" class="btn btn-primary" data-i18n="chooseCsv">选择本地 CSV</button>
+          <button id="loadUsSampleBtn" class="btn btn-secondary" data-i18n="loadUsSample">载入美股/ETF 示例</button>
+          <button id="loadCryptoSampleBtn" class="btn btn-secondary" data-i18n="loadCryptoSample">载入加密货币示例</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active Dataset Meta Strip -->
+    <section id="datasetStrip" class="dataset-strip hidden">
+      <div class="dataset-info">
+        <span class="status-dot"></span>
+        <strong id="datasetName"></strong>
+        <span id="datasetMeta" class="muted"></span>
+      </div>
+      <div class="dataset-actions">
+        <button id="copyShareBtn" class="btn btn-ghost" data-i18n="copyShare">复制社媒分享文案</button>
+        <button id="exportReportBtn" class="btn btn-secondary" data-i18n="exportMd">导出复盘报告 (.md)</button>
+      </div>
+    </section>
+
+    <!-- Main Dashboard -->
+    <main id="dashboard" class="dashboard hidden">
+      <!-- KPI Row -->
+      <section class="kpi-grid">
+        <div class="card kpi-card">
+          <div class="kpi-label" data-i18n="kpiNetPnl">净盈亏 (Net PnL)</div>
+          <div id="kpiNetPnl" class="kpi-value">--</div>
+          <div id="kpiFeeSub" class="kpi-sub">--</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label" data-i18n="kpiWinRate">胜率 (Win Rate)</div>
+          <div id="kpiWinRate" class="kpi-value">--</div>
+          <div id="kpiWinCount" class="kpi-sub">--</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label" data-i18n="kpiProfitFactor">盈亏比因子 (Profit Factor)</div>
+          <div id="kpiProfitFactor" class="kpi-value">--</div>
+          <div id="kpiAvgRR" class="kpi-sub">--</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label" data-i18n="kpiExpectancy">单笔期望收益</div>
+          <div id="kpiExpectancy" class="kpi-value">--</div>
+          <div id="kpiTotalTrades" class="kpi-sub">--</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label" data-i18n="kpiMaxDD">最大回撤 (Max DD)</div>
+          <div id="kpiMaxDD" class="kpi-value">--</div>
+          <div id="kpiHoldSub" class="kpi-sub">--</div>
+        </div>
+        <div class="card kpi-card score-card">
+          <div class="kpi-label" data-i18n="kpiScore">交易纪律健康分</div>
+          <div id="kpiScore" class="kpi-value">--</div>
+          <div id="kpiScoreGrade" class="kpi-sub">--</div>
+        </div>
+      </section>
+
+      <!-- What-If Emotional Tax Banner -->
+      <section id="emotionalTaxBanner" class="card tax-banner">
+        <div class="tax-left">
+          <div class="pill-warn" data-i18n="whatIfTag">AI 纪律模拟器 · What-If</div>
+          <h2 id="taxHeadline">--</h2>
+          <p id="taxDetail" class="muted">--</p>
+        </div>
+        <div class="tax-metrics">
+          <div class="tax-box">
+            <span data-i18n="actualPnlLabel">实际净收益</span>
+            <strong id="actualPnlVal">--</strong>
+          </div>
+          <div class="tax-arrow">→</div>
+          <div class="tax-box highlight">
+            <span data-i18n="disciplinedPnlLabel">管住情绪后收益</span>
+            <strong id="disciplinedPnlVal">--</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Charts Row -->
+      <section class="charts-grid">
+        <div class="card chart-card">
+          <div class="card-header">
+            <div>
+              <h3 data-i18n="equityChartTitle">资金净值曲线对比（实际 vs 纪律模拟）</h3>
+              <p class="muted small" data-i18n="equityChartSub">实线为实际累计净盈亏，虚线为剔除报复性交易与情绪加仓后的模拟净值</p>
+            </div>
+            <div class="legend">
+              <span><i class="dot dot-actual"></i><span data-i18n="legendActual">实际净值</span></span>
+              <span><i class="dot dot-sim"></i><span data-i18n="legendSim">纪律模拟</span></span>
+            </div>
+          </div>
+          <div id="equityChartContainer" class="svg-chart-wrap"></div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="card-header">
+            <div>
+              <h3 data-i18n="weekdayChartTitle">星期盈亏分布（时间黑洞扫描）</h3>
+              <p class="muted small" data-i18n="weekdayChartSub">快速定位你最容易亏钱的交易日</p>
+            </div>
+          </div>
+          <div id="weekdayChartContainer" class="svg-chart-wrap"></div>
+        </div>
+      </section>
+
+      <!-- 6 Behavioral Pathology Diagnostics -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h3 data-i18n="diagTitle">6 大交易情绪与行为偏差体检</h3>
+            <p class="muted small" data-i18n="diagSub">基于成交时间戳、持仓时长、连续盈亏与仓位波动自动检测</p>
+          </div>
+        </div>
+        <div id="diagnosticsGrid" class="diag-grid"></div>
+      </section>
+
+      <!-- AI Coaching + Symbol Breakdown -->
+      <section class="split-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 data-i18n="coachTitle">AI 复盘教练行动处方</h3>
+              <p class="muted small" data-i18n="coachSub">本地即时生成；也可接入兼容 OpenAI 的 API 获取深度心理诊断</p>
+            </div>
+            <button id="toggleLlmDrawerBtn" class="btn btn-ghost small-btn" data-i18n="llmConfigBtn">接入 LLM API</button>
+          </div>
+
+          <div id="llmDrawer" class="llm-drawer hidden">
+            <div class="form-row">
+              <label data-i18n="apiBaseLabel">API Base URL（兼容 OpenAI / DeepSeek / OpenRouter）</label>
+              <input id="llmBaseUrl" type="text" value="https://api.openai.com/v1/chat/completions" />
+            </div>
+            <div class="form-row two-col">
+              <div>
+                <label data-i18n="apiModelLabel">Model</label>
+                <input id="llmModel" type="text" value="gpt-4o-mini" />
+              </div>
+              <div>
+                <label data-i18n="apiKeyLabel">API Key（仅保存在当前页面内存）</label>
+                <input id="llmApiKey" type="password" placeholder="sk-..." />
+              </div>
+            </div>
+            <button id="runLlmCoachBtn" class="btn btn-primary" data-i18n="runLlmBtn">生成 LLM 深度教练报告</button>
+          </div>
+
+          <div id="coachContent" class="coach-content"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 data-i18n="symbolTitle">标的绩效排行榜</h3>
+              <p class="muted small" data-i18n="symbolSub">看清哪些品种在帮你赚钱，哪些在持续抽血</p>
+            </div>
+          </div>
+          <div id="symbolTableWrap" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- Annotated Trade Log -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h3 data-i18n="logTitle">交割单明细与情绪标签</h3>
+            <p class="muted small" data-i18n="logSub">自动标记疑似报复性交易、情绪加仓与死扛亏损单</p>
+          </div>
+          <div class="filter-bar">
+            <button class="filter-pill active" data-filter="all" data-i18n="filterAll">全部</button>
+            <button class="filter-pill" data-filter="flagged" data-i18n="filterFlagged">仅看情绪异常单</button>
+            <button class="filter-pill" data-filter="loss" data-i18n="filterLoss">仅看亏损单</button>
+            <button class="filter-pill" data-filter="win" data-i18n="filterWin">仅看盈利单</button>
+          </div>
+        </div>
+        <div id="tradeTableWrap" class="table-wrap"></div>
+      </section>
+    </main>
+
+    <!-- Footer Disclaimer -->
+    <footer class="footer">
+      <p data-i18n="disclaimer">
+        免责声明：TradePulse AI 仅提供历史交易数据统计、复盘可视化与行为模式分析工具，不构成任何证券或加密资产的投资建议。
+      </p>
+    </footer>
+  </div>
+
+  <!-- Pro Pricing Modal -->
+  <div id="pricingModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 data-i18n="pricingTitle">升级 TradePulse AI Pro</h2>
+          <p class="muted small" data-i18n="pricingSub">少犯一次情绪化大亏，就能赚回十年会员费</p>
+        </div>
+        <button id="closePricingBtn" class="btn btn-ghost">✕</button>
+      </div>
+      <div class="pricing-grid">
+        <div class="price-tier">
+          <div class="tier-name" data-i18n="tierFree">Free 免费版</div>
+          <div class="tier-price">$0 <span class="muted">/ ¥0</span></div>
+          <ul>
+            <li data-i18n="f1">单次最多分析 100 笔交易</li>
+            <li data-i18n="f2">基础胜率与净值曲线</li>
+            <li data-i18n="f3">100% 本地隐私解析</li>
+          </ul>
+          <button class="btn btn-ghost full-w" id="keepFreeBtn" data-i18n="currentPlan">当前版本</button>
+        </div>
+        <div class="price-tier featured">
+          <div class="tier-badge" data-i18n="popularTag">最受欢迎</div>
+          <div class="tier-name" data-i18n="tierPro">Pro 订阅版</div>
+          <div class="tier-price">$12<small>/mo</small> <span class="muted">· ¥39/月</span></div>
+          <ul>
+            <li data-i18n="p1">无限交易笔数 + 多账户聚合</li>
+            <li data-i18n="p2">全部 6 大情绪体检 + What-If 模拟</li>
+            <li data-i18n="p3">内置 AI 深度复盘教练（无需自备 Key）</li>
+            <li data-i18n="p4">云端历史周报追踪 & 高清分享长图</li>
+          </ul>
+          <button class="btn btn-primary full-w" id="checkoutProBtn" data-i18n="startPro">绑定收款链接后启用</button>
+        </div>
+        <div class="price-tier">
+          <div class="tier-name" data-i18n="tierLifetime">早鸟终身买断（限量 50 席）</div>
+          <div class="tier-price">$49 <span class="muted">· ¥199</span></div>
+          <ul>
+            <li data-i18n="l1">一次付费，永久解锁 Pro 全部权益</li>
+            <li data-i18n="l2">优先体验新券商适配器 & 量化信号</li>
+            <li data-i18n="l3">适合冷启动阶段快速锁定种子会员</li>
+          </ul>
+          <button class="btn btn-secondary full-w" id="checkoutLifeBtn" data-i18n="claimEarly">抢占早鸟名额</button>
+        </div>
+      </div>
+      <div class="license-box">
+        <div class="license-title" data-i18n="licenseBoxTitle">已有 Pro 激活码？输入立即解锁全部功能（无需登录）</div>
+        <div class="license-row">
+          <input id="licenseKeyInput" type="text" placeholder="TP-PRO-XXXX-XXXX-XX" />
+          <button id="activateKeyBtn" class="btn btn-primary" data-i18n="activateBtn">立即激活</button>
+          <button id="deactivateKeyBtn" class="btn btn-ghost hidden" data-i18n="deactivateBtn">切回免费版</button>
+        </div>
+        <div id="licenseFeedback" class="license-feedback small"></div>
+      </div>
+
+      <div id="checkoutNotice" class="checkout-notice hidden"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
