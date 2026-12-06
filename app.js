@@ -9,7 +9,7 @@ const I18N = {
     heroDesc:
       "拖入美股券商（IBKR / 富途 / 老虎 / Robinhood）或加密货币交易所（Binance / OKX / Bybit）交割单 CSV，3 秒识别报复性交易、死扛亏损、情绪加仓与时间黑洞。",
     dropTitle: "拖拽 CSV 交割单到此处，或点击上传",
-    dropHint: "自动识别标准/美股/币安/OKX 字段，也支持导入 Quant Engine 模拟盘日志",
+    dropHint: "自动识别 IBKR、富途/Moomoo、老虎、Binance、OKX、Bybit 和标准 CSV",
     chooseCsv: "选择本地 CSV",
     loadUsSample: "载入美股/ETF 示例",
     loadCryptoSample: "载入加密货币示例",
@@ -107,7 +107,7 @@ const I18N = {
     heroDesc:
       "Drop your US broker (IBKR / Futu / Tiger / Robinhood) or Crypto exchange (Binance / OKX / Bybit) CSV to detect revenge trading, tilt sizing, holding losers, and toxic time windows in 3 seconds.",
     dropTitle: "Drag & drop your trade CSV here, or click to upload",
-    dropHint: "Auto-maps standard, US stock, Binance/OKX columns, and Quant Engine paper logs",
+    dropHint: "Auto-detects IBKR, Futu/Moomoo, Tiger, Binance, OKX, Bybit and standard CSV",
     chooseCsv: "Choose Local CSV",
     loadUsSample: "Load US Stocks / ETF Sample",
     loadCryptoSample: "Load Crypto Sample",
@@ -316,136 +316,157 @@ function showToast(msg) {
   showToast._timer = setTimeout(() => el.classList.add("hidden"), 2800);
 }
 
-/* Robust CSV line parser handling quoted commas */
-function parseCsvRows(text) {
-  const lines = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim().split("\n");
-  if (lines.length < 2) return [];
-  const splitLine = (line) => {
-    const out = [];
-    let cur = "";
-    let inQuotes = false;
-    for (let i = 0; i < line.length; i++) {
-      const ch = line[i];
-      if (ch === '"') {
-        inQuotes = !inQuotes;
-      } else if (ch === "," && !inQuotes) {
-        out.push(cur.trim());
-        cur = "";
-      } else {
-        cur += ch;
-      }
-    }
-    out.push(cur.trim());
-    return out;
-  };
-
-  const headers = splitLine(lines[0]).map((h) =>
-    h
-      .replace(/^\uFEFF/, "")
-      .toLowerCase()
-      .replace(/[^a-z0-9_\u4e00-\u9fa5]/g, "")
-  );
-  const rows = [];
-  for (let i = 1; i < lines.length; i++) {
-    if (!lines[i].trim()) continue;
-    const vals = splitLine(lines[i]);
-    const obj = {};
-    headers.forEach((h, idx) => {
-      obj[h] = vals[idx] !== undefined ? vals[idx] : "";
-    });
-    rows.push(obj);
-  }
-  return rows;
+/* Client-only CSV adapters. No dependencies or network access. */
+const headerKey = (v) => String(v).normalize('NFKC').replace(/^\uFEFF/, '').toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]/g, '');
+function detectCsvBroker(headers) {
+  const has = (...names) => names.some(n => headers.includes(headerKey(n)));
+  if (has('IBCommission','Comm/Fee','ClientAccountID')) return 'IBKR';
+  if (has('instId','fillPx','feeCcy')) return 'OKX';
+  if (has('Closed P&L','ExecPrice','ExecFee','Contracts')) return 'BYBIT';
+  if (has('Date(UTC)','Executed','Realized Profit','Commission Asset')) return 'BINANCE';
+  if (has('证券代码','證券代碼','佣金')) return 'TIGER';
+  if (has('股票代码','股票代碼','Code','Trade Time')) return 'FUTU';
+  return 'STANDARD';
 }
-
+const CSV_FIELDS = {
+  symbol: ['symbol','ticker','pair','instrument','instId','code','contract','contracts','证券代码','證券代碼','股票代码','股票代碼','代码','代碼','合约','合約','交易对','交易對'],
+  side: ['side','buy/sell','direction','action','方向','买卖方向','買賣方向','买卖','買賣','操作'],
+  time: ['entry_time','open time','tradeTime','date/time','date time','date(utc)','time(utc)','trade time','trade time(utc+8)','filled time','fill time','fill time(utc)','execution time','execTime','fillTime','created time','date','time','timestamp','成交时间','成交時間','成交日期','交易时间','交易時間'],
+  close: ['exit_time','close time','closed time','updated time','平仓时间','平倉時間'],
+  price: ['entry_price','entry price','avg entry price','avg. entry price','tradePrice','t. price','price','average price','avgPrice','fillPx','execPrice','成交价格','成交價格','成交均价','成交均價','成交价','成交價','价格'],
+  exit: ['exit_price','exit price','avg exit price','avg. exit price','close price','平仓价','卖出价'],
+  qty: ['quantity','qty','size','shares','amount','volume','filled','executed','tradeQuantity','filled qty','filled quantity','成交股数','fillSz','execQty','closed size','成交数量','成交數量','数量','數量'],
+  pnl: ['pnl','realized pnl','realized profit','realizedPnl','fifo pnl realized','profit','p/l','returnusd','已实现盈亏','已實現盈虧','实现盈亏','盈亏','平仓盈亏'],
+  net: ['netpnl','net profit','closed pnl','closed p&l','净盈亏','淨盈虧'],
+  fee: ['fee','fees','commission','ibCommission','comm/fee','trading fee','execFee','手续费','手續費','佣金','交易费用','总费用'],
+};
 function pickField(row, candidates) {
   for (const c of candidates) {
-    if (row[c] !== undefined && row[c] !== "") return row[c];
+    const v = row[headerKey(c)] ?? row[c];
+    if (v !== undefined && String(v).trim() !== '') return v;
   }
-  return "";
+  return '';
 }
-
-function parseDateSafe(str) {
-  if (!str) return null;
-  const normalized = str.includes("T") ? str : str.replace(" ", "T");
-  const d = new Date(normalized);
-  return Number.isNaN(d.getTime()) ? null : d;
-}
-
-function normalizeTrades(rawRows) {
-  const trades = [];
-  for (const r of rawRows) {
-    const symbol = (
-      pickField(r, [
-        "symbol", "ticker", "pair", "instrument", "code", "asset", "contract",
-        "证券代码", "股票代码", "代码", "品种", "标的", "合约", "交易对", "名称",
-      ]) || ""
-    ).toUpperCase();
-    if (!symbol) continue;
-
-    const sideRaw = (
-      pickField(r, ["side", "direction", "action", "type", "方向", "买卖方向", "买卖", "操作"]) || "LONG"
-    ).toUpperCase();
-    const side =
-      sideRaw.includes("SHORT") || sideRaw === "SELL" || sideRaw.includes("空") || sideRaw.includes("卖")
-        ? "SHORT"
-        : "LONG";
-
-    const entryStr = pickField(r, [
-      "entry_time", "opentime", "entrytime", "date", "time", "datetime", "timestamp",
-      "开仓时间", "成交时间", "委托时间", "成交日期", "日期", "时间",
-    ]);
-    const exitStr = pickField(r, ["exit_time", "closetime", "exittime", "平仓时间", "卖出时间"]) || entryStr;
-    const entryDate = parseDateSafe(entryStr) || new Date();
-    const exitDate = parseDateSafe(exitStr) || entryDate;
-
-    const entryPrice =
-      parseFloat(
-        pickField(r, ["entry_price", "entryprice", "openprice", "price", "avgprice", "开仓价", "买入价", "成交均价", "成交价", "价格"])
-      ) || 0;
-    const exitPrice =
-      parseFloat(pickField(r, ["exit_price", "exitprice", "closeprice", "平仓价", "卖出价"])) || entryPrice;
-    const quantity = Math.abs(
-      parseFloat(pickField(r, ["quantity", "qty", "size", "shares", "amount", "volume", "成交数量", "数量", "股数", "张数"])) || 1
-    );
-    const fee = Math.abs(
-      parseFloat(pickField(r, ["fee", "commission", "fees", "手续费", "佣金", "交易费用", "总费用"])) || 0
-    );
-
-    let grossPnl = parseFloat(
-      pickField(r, ["pnl", "realizedpnl", "profit", "netpnl", "pl", "returnusd", "已实现盈亏", "实现盈亏", "净盈亏", "盈亏", "收益", "平仓盈亏"])
-    );
-    if (Number.isNaN(grossPnl)) {
-      const diff = side === "SHORT" ? entryPrice - exitPrice : exitPrice - entryPrice;
-      grossPnl = diff * quantity;
+function parseCsvRows(text) {
+  text = String(text).replace(/^\uFEFF/, '');
+  const first = text.split(/\r?\n/).find(x => /[,;\t]/.test(x)) || '';
+  const delimiter = first.includes('\t') ? '\t' : first.includes(';') && !first.includes(',') ? ';' : ',';
+  const records = []; let row = [], cell = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '"') {
+      if (quoted && text[i + 1] === '"') { cell += '"'; i++; }
+      else quoted = !quoted;
+    } else if (!quoted && (c === delimiter || c === '\n' || c === '\r')) {
+      row.push(cell.trim()); cell = '';
+      if (c !== delimiter) { records.push(row); row = []; if (c === '\r' && text[i+1] === '\n') i++; }
+    } else cell += c;
+  }
+  if (quoted) throw new Error('Unclosed CSV quote');
+  if (cell || row.length) { row.push(cell.trim()); records.push(row); }
+  let headers = null, section = ''; const result = [];
+  for (const values of records) {
+    const keys = values.map(headerKey);
+    if (keys.some(k => CSV_FIELDS.symbol.map(headerKey).includes(k)) &&
+        keys.some(k => [...CSV_FIELDS.qty,...CSV_FIELDS.pnl,...CSV_FIELDS.net].map(headerKey).includes(k))) {
+      headers = keys; section = values[1] === 'Header' ? values[0] : ''; continue;
     }
-    const netPnl = grossPnl - fee;
-    const notional = entryPrice > 0 ? entryPrice * quantity : Math.abs(grossPnl) * 10;
-    const holdMinutes = Math.max(1, (exitDate.getTime() - entryDate.getTime()) / 60000);
-
-    trades.push({
-      symbol,
-      side,
-      entryTimeStr: entryStr || entryDate.toISOString().slice(0, 16).replace("T", " "),
-      entryDate,
-      exitDate,
-      entryPrice,
-      exitPrice,
-      quantity,
-      notional,
-      grossPnl,
-      fee,
-      netPnl,
-      holdMinutes,
-      market: pickField(r, ["market", "exchange", "broker"]) || "GENERAL",
-      notes: pickField(r, ["notes", "comment", "strategy", "tag"]) || "",
-      flags: [],
-    });
+    if (!headers || !values.some(Boolean)) continue;
+    if (section && (values[0] !== section || values[1] !== 'Data')) continue;
+    if (/^(total|subtotal|总计|合计)$/i.test(values[0])) continue;
+    const obj = Object.create(null);
+    headers.forEach((h,i) => { if (h) obj[h] = values[i] ?? ''; });
+    obj.csvbroker = detectCsvBroker(headers);
+    // Preserve the explicit UTC offset from export headers.
+    for (let i = 0; i < headers.length; i++) {
+      const offset = /utc(\d+)?$/.exec(headers[i]);
+      if (!offset || !obj[headers[i]]) continue;
+      const value = obj[headers[i]];
+      if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(value) && !/(Z|[+-]\d{2}:?\d{2})$/.test(value)) {
+        obj[headers[i]] += offset[1] ? `+${offset[1].padStart(2,'0')}:00` : 'Z';
+      }
+    }
+    result.push(obj);
   }
-
-  trades.sort((a, b) => a.entryDate.getTime() - b.entryDate.getTime());
-  return trades;
+  return result;
 }
+function parseDateSafe(value) {
+  if (!value) return null;
+  let s = String(value).trim();
+  if (/^\d{10,16}$/.test(s)) {
+    let n = Number(s); if (s.length === 10) n *= 1000; if (s.length === 16) n /= 1000;
+    const d = new Date(n); return Number.isNaN(+d) ? null : d;
+  }
+  s = s.replace(/^(\d{4})(\d{2})(\d{2});/, '$1-$2-$3T').replace(/(\d{4})[年/](\d{1,2})[月/](\d{1,2})日?/, '$1-$2-$3').replace(/T(\d{2})(\d{2})(\d{2})$/, 'T$1:$2:$3').replace(', ', ' ').replace(/\s+UTC$/, 'Z');
+  s = s.replace(/^(\d{4})-(\d{1,2})-(\d{1,2})/, (_,y,m,d) => `${y}-${m.padStart(2,'0')}-${d.padStart(2,'0')}`);
+  s = s.replace(' ', 'T');
+  const d = new Date(s); return Number.isNaN(+d) ? null : d;
+}
+function csvNumber(value) {
+  const s = String(value).trim().replace(/,/g,'').replace(/[−]/g,'-').replace(/(?<=\d)\s*[A-Za-z]+$/, '');
+  if (!s || s === '--') return NaN;
+  const n = Number(s.replace(/^\((.*)\)$/, '-$1'));
+  return Number.isFinite(n) ? n : NaN;
+}
+function normalizeTrades(rawRows) {
+  const trades = [], books = new Map();
+  const get = (r,k) => pickField(r,CSV_FIELDS[k]);
+  const num = (r,k) => csvNumber(get(r,k));
+  const rows = rawRows.map(r => ({r,date:parseDateSafe(get(r,'time') || get(r,'close'))})).filter(x=>x.date).sort((a,b)=>a.date-b.date);
+  function emit(symbol,side,entryDate,exitDate,entryPrice,exitPrice,quantity,grossPnl,fee,r) {
+    trades.push({symbol,side,entryDate,exitDate,entryTimeStr:entryDate.toISOString(),entryPrice,exitPrice,quantity,
+      grossPnl,fee,netPnl:grossPnl-fee,notional:entryPrice*quantity,holdMinutes:Math.max(1,(exitDate-entryDate)/60000),
+      market:pickField(r,['market','exchange','broker','currency'])||'GENERAL',notes:pickField(r,['notes','comment','strategy','tag']),flags:[]});
+  }
+  for (const {r,date} of rows) {
+    const symbol = get(r,'symbol').trim().toUpperCase(); if (!symbol || /^(total|subtotal|合计|总计)/i.test(symbol)) continue;
+    const sideRaw = get(r,'side').toUpperCase();
+    const signedQty = num(r,'qty'), quantity = Math.abs(signedQty);
+    const side = /SELL|SHORT|卖|賣|空/.test(sideRaw) || (!sideRaw && signedQty<0) ? 'SHORT':'LONG';
+    const price = num(r,'price'), exit = num(r,'exit');
+    let fee = num(r,'fee'); if (!Number.isFinite(fee)) fee = 0;
+    // IBKR/OKX use signed cash flows; other exports express charges as positive costs.
+    if (r.ibcommission !== undefined || r.commfee !== undefined || r.instid !== undefined) fee = -fee;
+    else fee = Math.abs(fee);
+    if (r.openingfee !== undefined || r.closingfee !== undefined) fee = Math.abs(csvNumber(r.openingfee)||0)+Math.abs(csvNumber(r.closingfee)||0);
+    let net = num(r,'net'), gross = num(r,'pnl');
+    const ibkr = r.ibcommission !== undefined || r.commfee !== undefined;
+    if (ibkr && Number.isFinite(gross)) { net = gross; gross = NaN; }
+    // IBKR execution rows report zero realized P&L for opening fills.
+    if (ibkr && net === 0 && !/C/.test(pickField(r,['open/close indicator','code']))) {
+      net = NaN;
+    }
+    const feeAsset = (pickField(r,['fee coin','fee currency','feeCcy','commissionAsset']) ||
+      /[A-Za-z]+$/.exec(get(r,'fee'))?.[0] || '').toUpperCase();
+    const pair = symbol.replace(/[-/]/g,'').replace(/SWAP$/, '');
+    const quote = ['USDT','USDC','USD','BTC','ETH','EUR','HKD'].find(q=>pair.endsWith(q));
+    const base = quote ? pair.slice(0,-quote.length) : '';
+    if (feeAsset && quote && feeAsset !== quote) {
+      if (feeAsset === base && price > 0) fee *= price;
+      else throw new Error('Fee currency requires a local conversion: '+feeAsset);
+    }
+    if (Number.isFinite(net) || Number.isFinite(gross) || Number.isFinite(exit)) {
+      if (!Number.isFinite(quantity) || !quantity) continue;
+      const p = Number.isFinite(price)?price:0, e = Number.isFinite(exit)?exit:p;
+      emit(symbol,side,date,parseDateSafe(get(r,'close'))||date,p,e,quantity,
+        Number.isFinite(net)?net+fee:Number.isFinite(gross)?gross:(side==='SHORT'?p-e:e-p)*quantity,fee,r);
+      continue;
+    }
+    // Execution exports have no P&L: match partial closes FIFO, leaving open lots out of analytics.
+    if (!(price>0) || !(quantity>0) || !sideRaw && r.commfee === undefined && r.ibcommission === undefined) continue;
+    const account = pickField(r,['account','accountId','clientAccountID','currency','positionSide']);
+    const key = `${account}|${symbol}`; const lots = books.get(key)||[]; books.set(key,lots);
+    let remaining = quantity;
+    while (remaining>1e-12 && lots.length && lots[0].side!==side) {
+      const lot=lots[0], q=Math.min(remaining,lot.qty);
+      emit(symbol,lot.side,lot.date,date,lot.price,price,q,(lot.side==='LONG'?price-lot.price:lot.price-price)*q,lot.unitFee*q+fee*q/quantity,r);
+      remaining-=q; lot.qty-=q; if(lot.qty<1e-12) lots.shift();
+    }
+    if (remaining>1e-12) lots.push({side,qty:remaining,price,date,unitFee:fee/quantity});
+  }
+  return trades.sort((a,b)=>a.entryDate-b.entryDate);
+}
+
 
 /* Core Quantitative & Behavioral Pathology Engine */
 function analyzeTrades(trades) {
@@ -1167,8 +1188,14 @@ function applyI18n() {
 }
 
 function loadCsvText(csvText, name) {
-  const rows = parseCsvRows(csvText);
-  let trades = normalizeTrades(rows);
+  let trades = [];
+  try {
+    const rows = parseCsvRows(csvText);
+    trades = normalizeTrades(rows);
+  } catch (err) {
+    showToast((err && err.message) || t("toastParseError"));
+    return;
+  }
   if (!trades.length) {
     showToast(t("toastParseError"));
     return;

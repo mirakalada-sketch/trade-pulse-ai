@@ -19,3 +19,33 @@ python -m http.server 8080 --directory products/trade-pulse-ai
 1. 将 `products/trade-pulse-ai` 推送到 GitHub 仓库（或直接拖拽该文件夹到 Cloudflare Pages 控制台）。
 2. 绑定你的自定义域名。
 3. 在 `app.js` 的 `checkoutProBtn` / `checkoutLifeBtn` 中填入你的 **LemonSqueezy（海外美元收款）** 与 **国内收款入口** 链接，即刻开始冷启动变现。
+# CSV import verification
+
+Run `node tests/parser.test.mjs` from the repository root (Node.js, no packages required).
+
+The browser parser detects IBKR Flex/Activity Trades, Futu/Moomoo, Tiger,
+Binance spot/futures, OKX and Bybit execution/Closed P&L headers, as well as
+the original standard CSV samples. Simplified/traditional Chinese and English
+column aliases are supported. CSV parsing, normalization and FIFO matching are
+entirely local; importing a file never uploads its contents.
+
+Execution-only exports are matched FIFO by account/currency/position side and
+symbol. Partial closes allocate both entry and exit fees proportionally. Open
+inventory is excluded. Include the complete opening history for accurate results.
+Reported net P&L (including IBKR realized and Bybit Closed P&L) is not charged
+commission a second time. Generic `pnl` and Binance realized profit are gross.
+
+Supported formatting includes UTF-8 BOM, quoted commas/newlines/escaped quotes,
+CRLF, tabs/semicolons, signed commissions, accounting parentheses, grouped
+numbers, asset suffixes, ISO timestamps, Unix seconds/milliseconds/microseconds,
+IBKR compact dates and explicit UTC/UTC+8 headers. Invalid timestamps are skipped;
+dates without an offset use the browser's local timezone.
+
+Base-asset fees are converted at the execution price; quote-asset fees are used
+directly. Third-asset fees (for example BNB on BTCUSDT) require conversion before
+import and are rejected rather than silently assigned an incorrect value.
+No exchange-rate service is called. Import one reporting currency at a time:
+the existing dashboard displays dollar labels and does not perform FX conversion.
+Inverse/coin-margined execution-only contracts need a broker-provided realized
+P&L column; linear FIFO price differences are not inverse-contract accounting.
+
