@@ -49,3 +49,5 @@ the existing dashboard displays dollar labels and does not perform FX conversion
 Inverse/coin-margined execution-only contracts need a broker-provided realized
 P&L column; linear FIFO price differences are not inverse-contract accounting.
 
+
+MT4/MT5 closed-position CSV/TSV and HTML Detailed Statements are supported, including signed commission and swap. Balance, credit and open-position rows are excluded. TradingView Strategy Tester/List of Trades CSV pairs Entry/Exit rows by trade number; reported P&L is already net. Exit-only rows are accepted. Without a symbol column, trades use TRADINGVIEW. Imports remain browser-local with no dependencies or network calls.

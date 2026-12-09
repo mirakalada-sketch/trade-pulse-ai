@@ -9,7 +9,7 @@ const I18N = {
     heroDesc:
       "拖入美股券商（IBKR / 富途 / 老虎 / Robinhood）或加密货币交易所（Binance / OKX / Bybit）交割单 CSV，3 秒识别报复性交易、死扛亏损、情绪加仓与时间黑洞。",
     dropTitle: "拖拽 CSV 交割单到此处，或点击上传",
-    dropHint: "自动识别 IBKR、富途/Moomoo、老虎、Binance、OKX、Bybit 和标准 CSV",
+    dropHint: "自动识别 IBKR、富途/Moomoo、老虎、Binance、OKX、Bybit、MT4/MT5 CSV/TSV/HTML、TradingView CSV",
     chooseCsv: "选择本地 CSV",
     loadUsSample: "载入美股/ETF 示例",
     loadCryptoSample: "载入加密货币示例",
@@ -107,7 +107,7 @@ const I18N = {
     heroDesc:
       "Drop your US broker (IBKR / Futu / Tiger / Robinhood) or Crypto exchange (Binance / OKX / Bybit) CSV to detect revenge trading, tilt sizing, holding losers, and toxic time windows in 3 seconds.",
     dropTitle: "Drag & drop your trade CSV here, or click to upload",
-    dropHint: "Auto-detects IBKR, Futu/Moomoo, Tiger, Binance, OKX, Bybit and standard CSV",
+    dropHint: "Auto-detects IBKR, Futu/Moomoo, Tiger, Binance, OKX, Bybit, MT4/MT5 CSV/TSV/HTML, TradingView and standard CSV",
     chooseCsv: "Choose Local CSV",
     loadUsSample: "Load US Stocks / ETF Sample",
     loadCryptoSample: "Load Crypto Sample",
@@ -320,6 +320,9 @@ function showToast(msg) {
 const headerKey = (v) => String(v).normalize('NFKC').replace(/^\uFEFF/, '').toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]/g, '');
 function detectCsvBroker(headers) {
   const has = (...names) => names.some(n => headers.includes(headerKey(n)));
+  if (has('Trade #') && has('Type','Signal')) return 'TRADINGVIEW';
+  if (has('Realized P&L') && has('Symbol','Ticker')) return 'TRADINGVIEW_PAPER';
+  if (has('Ticket','Position','Deal') && has('Type') && has('Profit')) return 'METATRADER';
   if (has('IBCommission','Comm/Fee','ClientAccountID')) return 'IBKR';
   if (has('instId','fillPx','feeCcy')) return 'OKX';
   if (has('Closed P&L','ExecPrice','ExecFee','Contracts')) return 'BYBIT';
@@ -349,6 +352,7 @@ function pickField(row, candidates) {
 }
 function parseCsvRows(text) {
   text = String(text).replace(/^\uFEFF/, '');
+  if (/^\s*</.test(text) && /<(?:html|table|tr)\b/i.test(text)) return parseStatementRows(text);
   const first = text.split(/\r?\n/).find(x => /[,;\t]/.test(x)) || '';
   const delimiter = first.includes('\t') ? '\t' : first.includes(';') && !first.includes(',') ? ';' : ',';
   const records = []; let row = [], cell = '', quoted = false;
@@ -367,9 +371,11 @@ function parseCsvRows(text) {
   let headers = null, section = ''; const result = [];
   for (const values of records) {
     const keys = values.map(headerKey);
-    if (keys.some(k => CSV_FIELDS.symbol.map(headerKey).includes(k)) &&
+    if (detectCsvBroker(keys) === 'TRADINGVIEW' || detectCsvBroker(keys) === 'METATRADER' || keys.some(k => CSV_FIELDS.symbol.map(headerKey).includes(k)) &&
         keys.some(k => [...CSV_FIELDS.qty,...CSV_FIELDS.pnl,...CSV_FIELDS.net].map(headerKey).includes(k))) {
-      headers = keys; section = values[1] === 'Header' ? values[0] : ''; continue;
+      const seen = new Set();
+      headers = keys.map(k => { const next = seen.has(k) ? k + '2' : k; seen.add(k); return next; });
+      section = values[1] === 'Header' ? values[0] : ''; continue;
     }
     if (!headers || !values.some(Boolean)) continue;
     if (section && (values[0] !== section || values[1] !== 'Data')) continue;
@@ -390,9 +396,76 @@ function parseCsvRows(text) {
   }
   return result;
 }
+// Treat statement markup only as text: never execute scripts or load resources.
+function parseStatementRows(html) {
+  const clean = value => value.replace(/<[^>]*>/g, '').replace(/&(#x[0-9a-f]+|#\d+|nbsp|amp|lt|gt|quot|apos);/gi, (_, entity) => {
+    const named = {nbsp:' ',amp:'&',lt:'<',gt:'>',quot:'"',apos:"'"};
+    if (entity[0] !== '#') return named[entity.toLowerCase()];
+    const n = entity[1].toLowerCase() === 'x' ? parseInt(entity.slice(2),16) : Number(entity.slice(1));
+    return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : '';
+  }).trim();
+  const records = [];
+  let closed = true;
+  const inert = html.replace(/<!--[^]*?-->/g,'').replace(/<(script|style)\b[^>]*>[^]*?<\/\1\s*>/gi,'');
+  for (const match of inert.matchAll(/<tr\b[^>]*>([^]*?)<\/tr\s*>/gi)) {
+    const cells = Array.from(match[1].matchAll(/<t[dh]\b[^>]*>([^]*?)<\/t[dh]\s*>/gi), m => clean(m[1]));
+    if (cells.length === 1) {
+      if (/open trades|working orders|open positions|orders|deals/i.test(cells[0])) closed = false;
+      if (/closed transactions|closed trades|positions/i.test(cells[0]) && !/open positions/i.test(cells[0])) closed = true;
+    }
+    if (closed && cells.length > 1) records.push(cells.map(c => '"' + c.replace(/"/g,'""') + '"').join(','));
+  }
+  return parseCsvRows(records.join('\n'));
+}
+
+function adaptExportRows(rows) {
+  const output = [], groups = new Map();
+  const value = (r,...keys) => pickField(r,keys);
+  const number = (r,...keys) => csvNumber(value(r,...keys));
+  for (const r of rows) {
+    if (r.csvbroker === 'METATRADER') {
+      const type = value(r,'type').toLowerCase();
+      if (!/^(buy|sell)$/.test(type)) continue;
+      const close = value(r,'close time','time2');
+      if (!parseDateSafe(close)) continue; // Open positions are not realized trades.
+      const profit = number(r,'profit');
+      if (!Number.isFinite(profit)) continue;
+      const commission = number(r,'commission') || 0, swap = number(r,'swap') || 0;
+      const taxes = Math.abs(number(r,'taxes') || 0);
+      const fee = -commission + taxes; // MT cash flows are signed; positive values are rebates.
+      output.push({symbol:value(r,'symbol','item'),side:type,entrytime:value(r,'open time','time'),
+        exittime:close,entryprice:value(r,'price','open price'),exitprice:value(r,'close price','price2'),
+        quantity:value(r,'size','volume'),netpnl:String(profit+swap+commission-taxes),fee:String(fee),
+        mtfee:true,market:'METATRADER',notes:value(r,'comment')});
+    } else if (r.csvbroker === 'TRADINGVIEW') {
+      const id = value(r,'trade #'), symbol = value(r,'symbol','ticker') || 'TRADINGVIEW';
+      const key = symbol+'|'+id;
+      if (!groups.has(key)) groups.set(key,[]);
+      groups.get(key).push(r);
+    } else if (r.csvbroker === 'TRADINGVIEW_PAPER') {
+      const net = number(r,'realized P&L');
+      if (Number.isFinite(net)) output.push({...r,netpnl:String(net)});
+    } else output.push(r);
+  }
+  for (const group of groups.values()) {
+    const entry = group.find(r => /^entry\b/i.test(value(r,'type')));
+    const exit = group.find(r => /^exit\b/i.test(value(r,'type')));
+    if (!exit) continue;
+    const start = entry || exit;
+    const price = r => value(r,...Object.keys(r).filter(k => /^price/.test(k)));
+    const pnl = number(exit,'net profit USD','net profit USDT','profit USD','profit USDT','profit','pnl','net profit');
+    if (!Number.isFinite(pnl)) continue;
+    output.push({symbol:value(exit,'symbol','ticker') || 'TRADINGVIEW',side:/short/i.test(value(start,'type'))?'SHORT':'LONG',
+      entrytime:value(start,'date/time','time'),exittime:value(exit,'date/time','time'),
+      entryprice:price(start),exitprice:price(exit),quantity:value(exit,'contracts','size','position size (qty)') || value(start,'contracts','size','position size (qty)'),
+      netpnl:String(pnl),market:'TRADINGVIEW',notes:value(exit,'signal')});
+  }
+  return output;
+}
 function parseDateSafe(value) {
   if (!value) return null;
   let s = String(value).trim();
+  s = s.replace(/^(\d{4})\.(\d{2})\.(\d{2})/, '$1-$2-$3');
   if (/^\d{10,16}$/.test(s)) {
     let n = Number(s); if (s.length === 10) n *= 1000; if (s.length === 16) n /= 1000;
     const d = new Date(n); return Number.isNaN(+d) ? null : d;
@@ -403,12 +476,13 @@ function parseDateSafe(value) {
   const d = new Date(s); return Number.isNaN(+d) ? null : d;
 }
 function csvNumber(value) {
-  const s = String(value).trim().replace(/,/g,'').replace(/[−]/g,'-').replace(/(?<=\d)\s*[A-Za-z]+$/, '');
+  const s = String(value).trim().replace(/,/g,'').replace(/(\d)[\s\u00a0]+(?=\d{3}(?:\D|$))/g,'$1').replace(/[−]/g,'-').replace(/(?<=\d)\s*[A-Za-z]+$/, '');
   if (!s || s === '--') return NaN;
   const n = Number(s.replace(/^\((.*)\)$/, '-$1'));
   return Number.isFinite(n) ? n : NaN;
 }
 function normalizeTrades(rawRows) {
+  rawRows = adaptExportRows(rawRows);
   const trades = [], books = new Map();
   const get = (r,k) => pickField(r,CSV_FIELDS[k]);
   const num = (r,k) => csvNumber(get(r,k));
@@ -427,7 +501,7 @@ function normalizeTrades(rawRows) {
     let fee = num(r,'fee'); if (!Number.isFinite(fee)) fee = 0;
     // IBKR/OKX use signed cash flows; other exports express charges as positive costs.
     if (r.ibcommission !== undefined || r.commfee !== undefined || r.instid !== undefined) fee = -fee;
-    else fee = Math.abs(fee);
+    else if (!r.mtfee) fee = Math.abs(fee);
     if (r.openingfee !== undefined || r.closingfee !== undefined) fee = Math.abs(csvNumber(r.openingfee)||0)+Math.abs(csvNumber(r.closingfee)||0);
     let net = num(r,'net'), gross = num(r,'pnl');
     const ibkr = r.ibcommission !== undefined || r.commfee !== undefined;

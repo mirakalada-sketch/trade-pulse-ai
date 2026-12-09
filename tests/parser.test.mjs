@@ -35,4 +35,35 @@ test('third currency fee is rejected instead of mispriced',()=>assert.throws(()=
 test('explicit UTC timestamps preserved',()=>assert.equal(parse('Date(UTC),Symbol,Qty,Pnl\n2026-01-01 10:00:00,A,1,1')[0].entryDate.toISOString(),'2026-01-01T10:00:00.000Z'));
 test('IBKR realized P&L is already net',()=>assert.equal(parse('Symbol,DateTime,Quantity,TradePrice,IBCommission,FifoPnlRealized\nA,20260102;100000,-2,110,-1,18')[0].netPnl,18));
 test('semicolon and traditional Chinese',()=>roundtrip('股票代碼;買賣方向;成交時間;成交數量;成交價格;手續費','A;買入;2026-01-01;2;100;1','A;賣出;2026-01-02;2;110;1'));
+test('MT4 closed CSV: signed commission, swap and non-trade rows',()=>{
+ const t=parse('Ticket,Open Time,Type,Size,Item,Price,Close Time,Close Price,Commission,Swap,Profit\n1,2026.01.01 10:00,buy,1,EURUSD,1.1,2026.01.02 10:00,1.2,-3,-2,100\n2,2026.01.01 10:00,balance,0,,0,2026.01.02 10:00,0,0,0,500\n3,2026.01.01 10:00,sell,1,EURUSD,1.1,,,0,0,50');
+ assert.equal(t.length,1); assert.equal(t[0].netPnl,95); assert.equal(t[0].grossPnl,98); assert.equal(t[0].fee,3); assert.equal(t[0].holdMinutes,1440);
+});
+test('MT5 TSV duplicate columns, zero profit, swap, credit and rebates',()=>{
+ const t=parse('Time\tPosition\tSymbol\tType\tVolume\tPrice\tTime\tPrice\tCommission\tSwap\tProfit\n2026.01.01 10:00\t1\tXAUUSD\tsell\t2\t2000\t2026.01.02 10:00\t1990\t-4\t3\t20\n2026.01.01 11:00\t2\tEURUSD\tbuy\t1\t1\t2026.01.02 11:00\t1\t1\t-2\t0\n2026.01.01\t3\tEURUSD\tswap\t1\t1\t2026.01.02\t1\t0\t0\t-2\n2026.01.01\t4\tEURUSD\tcredit\t1\t1\t2026.01.02\t1\t0\t0\t500');
+ assert.equal(t.length,2); assert.equal(t[0].side,'SHORT'); assert.equal(t[0].exitPrice,1990); assert.equal(t[0].netPnl,19); assert.equal(t[1].netPnl,-1); assert.equal(t[1].fee,-1);
+});
+const tableRow = cells => '<tr>'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>';
+test('MT4 HTML statement is inert and excludes open trades',()=>{
+ const header=['Ticket','Open Time','Type','Size','Item','Price','S / L','T / P','Close Time','Price','Commission','Taxes','Swap','Profit'];
+ const row=['1','2026.01.01 10:00','buy','1','<b>EURUSD</b>','1.1','0','0','2026.01.02 10:00','1.2','-3','0','-2','1&nbsp;000'];
+ const t=parse('<html><script>throw Error("must not execute")</script><table>'+tableRow(['Closed Transactions:'])+tableRow(header)+tableRow(row)+tableRow(['Open Trades:'])+tableRow(header)+tableRow(row)+'</table></html>');
+ assert.equal(t.length,1); assert.equal(t[0].symbol,'EURUSD'); assert.equal(t[0].netPnl,995);
+});
+test('MT5 HTML positions and entity decoding',()=>{
+ const t=parse('<table>'+tableRow(['Positions'])+tableRow(['Time','Position','Symbol','Type','Volume','Price','Time','Price','Commission','Swap','Profit'])+tableRow(['2026.01.01','1','EUR&#85;SD','sell','1','2','2026.01.02','1','-2','1','10'])+tableRow(['Orders'])+tableRow(['ignored'])+'</table>');
+ assert.equal(t.length,1); assert.equal(t[0].netPnl,9); assert.equal(t[0].symbol,'EURUSD');
+});
+test('TradingView pairs reversed rows without counting entry/cumulative profit',()=>{
+ const t=parse('Trade #,Type,Signal,Date/Time,Price USD,Contracts,Profit USD,Cum. Profit USD\n1,Exit long,Close,2026-01-02,110,2,18,500\n1,Entry long,Buy,2026-01-01,100,2,18,500\n2,Entry short,Sell,2026-01-03,110,2,0,500');
+ assert.equal(t.length,1); assert.equal(t[0].netPnl,18); assert.equal(t[0].entryPrice,100); assert.equal(t[0].holdMinutes,1440);
+});
+test('TradingView exit-only USDT, zero pnl and short direction',()=>{
+ const t=parse('Trade #,Type,Signal,Date/Time,Price USDT,Size,Profit USDT\n1,Exit short,Close,2026-01-02,100,2,0');
+ assert.equal(t.length,1); assert.equal(t[0].netPnl,0); assert.equal(t[0].side,'SHORT');
+});
+test('TradingView Paper Trading realized P&L is already net',()=>{
+ const t=parse('Symbol,Side,Time,Price,Qty,Realized P&L,Commission\nBTCUSDT,Sell,2026-01-02,110,2,18,2');
+ assert.equal(t.length,1); assert.equal(t[0].netPnl,18);
+});
 console.log(`${passed}/${passed} tests passed (100%)`);
