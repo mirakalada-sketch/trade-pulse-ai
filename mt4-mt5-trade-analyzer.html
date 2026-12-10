@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free MT4 / MT5 CSV &amp; HTML Trade History Analyzer (No Login Needed)</title>
+  <meta name="description" content="Review MT4 and MT5 closed trade CSV, TSV or HTML history locally. Check commission, swap, holding times and behavioral patterns without a login.">
+  <link rel="canonical" href="https://mirakalada-sketch.github.io/trade-pulse-ai/mt4-mt5-trade-analyzer.html">
+  <meta property="og:title" content="Free MT4 / MT5 CSV &amp; HTML Trade History Analyzer (No Login Needed)">
+  <meta property="og:description" content="Review MT4 and MT5 closed trade CSV, TSV or HTML history locally. Check commission, swap, holding times and behavioral patterns without a login.">
+  <meta property="og:url" content="https://mirakalada-sketch.github.io/trade-pulse-ai/mt4-mt5-trade-analyzer.html">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I import an HTML statement safely?", "acceptedAnswer": {"@type": "Answer", "text": "The parser reads supported statement tables as data and does not execute scripts embedded in the statement. Select the saved file through the analyzer."}}, {"@type": "Question", "name": "Are commission and swap included?", "acceptedAnswer": {"@type": "Answer", "text": "Supported MT4 and MT5 closed-trade layouts account for signed commission and swap. Reconcile one result with your broker because report formats vary."}}, {"@type": "Question", "name": "Do you need my MetaTrader password?", "acceptedAnswer": {"@type": "Answer", "text": "No. Export the history in your terminal and import the file locally. No trading or investor password is required by TradePulse AI."}}]}</script>
+</head>
+<body class="seo-page">
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand seo-brand" href="./index.html"><span class="brand-logo">TP</span><span class="brand-name">TradePulse <span class="badge-ai">AI</span></span></a>
+      <span class="privacy-pill">Local privacy · No broker connection</span>
+    </header>
+    <main>
+      <section class="seo-hero" aria-labelledby="guide-title">
+        <p class="seo-eyebrow">TRADE REVIEW GUIDE / MT4 / MT5</p>
+        <h1 id="guide-title">Free MT4 / MT5 CSV &amp; HTML Trade History Analyzer (No Login Needed)</h1>
+        <p class="seo-intro">Read your MetaTrader history without handing over an investor password. Start with closed trades and keep the original report on your computer.</p>
+        <a class="btn btn-primary" href="./index.html">Start free local analysis →</a>
+        <p class="muted small">100% local file parsing. No analyzer login or API key required. Built-in analysis runs in your browser; optional external LLM coaching sends a review summary to your configured provider only when you request it. The default free plan covers up to 100 trades and two diagnostics; all six diagnostics and report export require Pro.</p>
+      </section>
+      <section class="card seo-section" aria-labelledby="export-title">
+        <h2 id="export-title">Export your history, then review it locally</h2>
+        <ol class="seo-steps"><li>In desktop MT4, open Terminal, Account History. Right-click to select All History or a custom period, then Save as Report or Save as Detailed Report to create an HTML file.</li><li>In desktop MT5, open Toolbox, History. Choose the date range and a closed-position view where available, then right-click Report and save HTML. Menu names depend on terminal build.</li><li>If your broker offers a closed-trade CSV or TSV, retain opening time, closing time, symbol, buy/sell type, volume, entry/exit prices, profit, commission and swap. Do not rename a PDF or XLSX to CSV.</li><li>Select the local HTML, HTM, CSV or TSV in TradePulse AI. Confirm a closed trade and its commission/swap against the terminal before reviewing behavior.</li></ol>
+        <p class="seo-note">The importer handles supported closed-transaction and position-row tables, not every broker skin or raw MT5 Deals layout. Open trades, balance and credit entries are excluded. Missing entry/exit times weaken holding-time analysis; do not treat a summary-only report as complete history.</p>
+        <p class="muted small">Export menus vary by region and version. References:  <a href="https://www.metatrader5.com/en/terminal/help/trading_advanced/history_report">MetaTrader 5 report help</a> · <a href="https://ifxbrokers.com/wp-content/uploads/2024/03/12.14-How-do-I-Understand-my-MT4-Statement_digital.pdf">MT4 detailed report guide</a></p>
+      </section>
+      <section class="seo-section" aria-labelledby="leaks-title">
+        <h2 id="leaks-title">Six behavioral leaks to investigate</h2>
+        <div class="seo-leaks"><article class="card"><h3>Revenge Trading</h3><p class="muted">Rapid re-entry within 45 minutes after a losing exit.</p></article><article class="card"><h3>Disposition Effect</h3><p class="muted">Compare average holding times for winning and losing trades.</p></article><article class="card"><h3>Tilt Sizing</h3><p class="muted">Flag unusually large notional size after a loss.</p></article><article class="card"><h3>Overtrading</h3><p class="muted">Review days with three or more entries and their combined PnL.</p></article><article class="card"><h3>Toxic Windows</h3><p class="muted">Inspect weak weekdays and the 22:00–04:00 window in the browser’s time zone.</p></article><article class="card"><h3>Fee Drag</h3><p class="muted">Compare recorded fees with trading profit; missing fees weaken the result.</p></article></div>
+        <p class="muted small">These are screening signals. Missing entry/exit times, fees or opening inventory can weaken the results. Reconcile the original records and avoid combining different currencies.</p>
+      </section>
+      <section class="card seo-section" aria-labelledby="faq-title">
+        <h2 id="faq-title">Frequently asked questions</h2>
+        <details><summary>Can I import an HTML statement safely?</summary><p>The parser reads supported statement tables as data and does not execute scripts embedded in the statement. Select the saved file through the analyzer.</p></details><details><summary>Are commission and swap included?</summary><p>Supported MT4 and MT5 closed-trade layouts account for signed commission and swap. Reconcile one result with your broker because report formats vary.</p></details><details><summary>Do you need my MetaTrader password?</summary><p>No. Export the history in your terminal and import the file locally. No trading or investor password is required by TradePulse AI.</p></details>
+      </section>
+      <section class="seo-end"><h2>Start with one export. Check one trade.</h2><a class="btn btn-primary" href="./index.html">Start free local analysis →</a></section>
+    </main>
+    <footer class="footer">
+      <p>More broker export guides · <a href="./index.html">Home / Analyzer</a></p>
+      <nav class="guide-links" aria-label="Trade review guides"><a href="./ibkr-trade-analyzer.html">IBKR Flex &amp; Activity</a><a href="./binance-revenge-trading-checker.html">Binance Spot &amp; Futures</a><a href="./mt4-mt5-trade-analyzer.html">MT4 / MT5</a><a href="./okx-bybit-trade-journal.html">OKX &amp; Bybit</a><a href="./revenge-trading-calculator.html">Revenge Trading Calculator</a><a href="./futu-tiger-trade-review.html">富途 / Moomoo / 老虎</a></nav>
+      <p>For educational and personal trade-analytics purposes only; not financial advice. Behavioral flags are rule-based indicators, not proof of intent. Historical simulations do not predict future performance. This is not a tax report.</p>
+    </footer>
+  </div>
+</body>
+</html>

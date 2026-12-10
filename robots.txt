@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mirakalada-sketch.github.io/trade-pulse-ai/sitemap.xml

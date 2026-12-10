@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How Much Is Revenge Trading Costing You? Free Browser CSV Audit</title>
+  <meta name="description" content="Estimate the historical impact of revenge trading and tilt sizing from a local CSV. Compare actual net PnL with a rule-based what-if review.">
+  <link rel="canonical" href="https://mirakalada-sketch.github.io/trade-pulse-ai/revenge-trading-calculator.html">
+  <meta property="og:title" content="How Much Is Revenge Trading Costing You? Free Browser CSV Audit">
+  <meta property="og:description" content="Estimate the historical impact of revenge trading and tilt sizing from a local CSV. Compare actual net PnL with a rule-based what-if review.">
+  <meta property="og:url" content="https://mirakalada-sketch.github.io/trade-pulse-ai/revenge-trading-calculator.html">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What counts as a revenge entry?", "acceptedAnswer": {"@type": "Answer", "text": "The current heuristic flags an entry within 45 minutes after the previous losing exit. This timing rule is a screening signal, not proof of emotion."}}, {"@type": "Question", "name": "How is the cost estimated?", "acceptedAnswer": {"@type": "Answer", "text": "Compare actual net PnL with a historical simulation that omits revenge-flagged trades and scales tilt-sized trades toward median notional. It is not a forecast or a causal estimate."}}, {"@type": "Question", "name": "Can I calculate this without uploading a statement?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. File parsing and built-in analysis run locally in the browser. Leave optional external LLM coaching unused to keep the review local."}}]}</script>
+</head>
+<body class="seo-page">
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand seo-brand" href="./index.html"><span class="brand-logo">TP</span><span class="brand-name">TradePulse <span class="badge-ai">AI</span></span></a>
+      <span class="privacy-pill">Local privacy · No broker connection</span>
+    </header>
+    <main>
+      <section class="seo-hero" aria-labelledby="guide-title">
+        <p class="seo-eyebrow">TRADE REVIEW GUIDE / Revenge Trading Calculator</p>
+        <h1 id="guide-title">How Much Is Revenge Trading Costing You? Free Browser CSV Audit</h1>
+        <p class="seo-intro">Measure a historical what-if before drawing conclusions about your trading habits. Compare actual net PnL with a simulation that removes flagged revenge entries and normalizes tilt sizing.</p>
+        <a class="btn btn-primary" href="./index.html">Start free local analysis →</a>
+        <p class="muted small">100% local file parsing. No analyzer login or API key required. Built-in analysis runs in your browser; optional external LLM coaching sends a review summary to your configured provider only when you request it. The default free plan covers up to 100 trades and two diagnostics; all six diagnostics and report export require Pro.</p>
+      </section>
+      <section class="card seo-section" aria-labelledby="export-title">
+        <h2 id="export-title">Export your history, then review it locally</h2>
+        <ol class="seo-steps"><li>Export executed trades from your broker: IBKR Client Portal → Statements or Flex Queries → CSV; Binance Orders → Spot or Futures Trade History → Export.</li><li>For OKX use Order center → Trading history → Download; for Bybit use Account → Data Export → Trade History or Closed P&amp;L. The linked broker guides below cover required fields.</li><li>Choose one account, currency and consistent date range. Keep timestamps, entry/exit details, size, realized PnL and fees; include opening fills needed to close positions.</li><li>Open the browser analyzer, select the CSV and compare actual net PnL with the disciplined what-if curve. Review the flagged trades manually before assigning an emotional cause.</li></ol>
+        <p class="seo-note">The simulation skips revenge-flagged trades and scales tilt trades toward median notional; overlapping flags are not two independent losses. For example, actual net PnL of −200 and simulated net PnL of −80 imply a historical gap of 120 in the input currency, not a promised saving. The difference may be zero or negative.</p>
+        <p class="muted small">Export menus vary by region and version. References:  <a href="https://www.interactivebrokers.com/support/faq/articles/locate-download-statement-27279116">IBKR export help</a> · <a href="https://www.binance.com/en-IN/support/faq/detail/e4ff64f2533f4d23a0b3f8f17f510eab">Binance export help</a></p>
+      </section>
+      <section class="seo-section" aria-labelledby="leaks-title">
+        <h2 id="leaks-title">Six behavioral leaks to investigate</h2>
+        <div class="seo-leaks"><article class="card"><h3>Revenge Trading</h3><p class="muted">Rapid re-entry within 45 minutes after a losing exit.</p></article><article class="card"><h3>Disposition Effect</h3><p class="muted">Compare average holding times for winning and losing trades.</p></article><article class="card"><h3>Tilt Sizing</h3><p class="muted">Flag unusually large notional size after a loss.</p></article><article class="card"><h3>Overtrading</h3><p class="muted">Review days with three or more entries and their combined PnL.</p></article><article class="card"><h3>Toxic Windows</h3><p class="muted">Inspect weak weekdays and the 22:00–04:00 window in the browser’s time zone.</p></article><article class="card"><h3>Fee Drag</h3><p class="muted">Compare recorded fees with trading profit; missing fees weaken the result.</p></article></div>
+        <p class="muted small">These are screening signals. Missing entry/exit times, fees or opening inventory can weaken the results. Reconcile the original records and avoid combining different currencies.</p>
+      </section>
+      <section class="card seo-section" aria-labelledby="faq-title">
+        <h2 id="faq-title">Frequently asked questions</h2>
+        <details><summary>What counts as a revenge entry?</summary><p>The current heuristic flags an entry within 45 minutes after the previous losing exit. This timing rule is a screening signal, not proof of emotion.</p></details><details><summary>How is the cost estimated?</summary><p>Compare actual net PnL with a historical simulation that omits revenge-flagged trades and scales tilt-sized trades toward median notional. It is not a forecast or a causal estimate.</p></details><details><summary>Can I calculate this without uploading a statement?</summary><p>Yes. File parsing and built-in analysis run locally in the browser. Leave optional external LLM coaching unused to keep the review local.</p></details>
+      </section>
+      <section class="seo-end"><h2>Start with one export. Check one trade.</h2><a class="btn btn-primary" href="./index.html">Start free local analysis →</a></section>
+    </main>
+    <footer class="footer">
+      <p>More broker export guides · <a href="./index.html">Home / Analyzer</a></p>
+      <nav class="guide-links" aria-label="Trade review guides"><a href="./ibkr-trade-analyzer.html">IBKR Flex &amp; Activity</a><a href="./binance-revenge-trading-checker.html">Binance Spot &amp; Futures</a><a href="./mt4-mt5-trade-analyzer.html">MT4 / MT5</a><a href="./okx-bybit-trade-journal.html">OKX &amp; Bybit</a><a href="./revenge-trading-calculator.html">Revenge Trading Calculator</a><a href="./futu-tiger-trade-review.html">富途 / Moomoo / 老虎</a></nav>
+      <p>For educational and personal trade-analytics purposes only; not financial advice. Behavioral flags are rule-based indicators, not proof of intent. Historical simulations do not predict future performance. This is not a tax report.</p>
+    </footer>
+  </div>
+</body>
+</html>

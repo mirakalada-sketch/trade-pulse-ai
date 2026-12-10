@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>富途牛牛 / Moomoo / 老虎证券交割单免费 AI 复盘与情绪体检</title>
+  <meta name="description" content="富途牛牛、Moomoo、老虎证券 CSV 交割单本地复盘：检查报复性交易、情绪加仓、死扛亏损与手续费磨损。无需登录分析工具，原始文件留在浏览器。">
+  <link rel="canonical" href="https://mirakalada-sketch.github.io/trade-pulse-ai/futu-tiger-trade-review.html">
+  <meta property="og:title" content="富途牛牛 / Moomoo / 老虎证券交割单免费 AI 复盘与情绪体检">
+  <meta property="og:description" content="富途牛牛、Moomoo、老虎证券 CSV 交割单本地复盘：检查报复性交易、情绪加仓、死扛亏损与手续费磨损。无需登录分析工具，原始文件留在浏览器。">
+  <meta property="og:url" content="https://mirakalada-sketch.github.io/trade-pulse-ai/futu-tiger-trade-review.html">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "交割单会上传服务器吗？", "acceptedAnswer": {"@type": "Answer", "text": "文件解析与内置规则分析在浏览器本地完成，无需券商密码或 API Key。若要保持本地隐私，请不要主动启用外部 LLM 教练；该功能会向你配置的服务发送复盘摘要。"}}, {"@type": "Question", "name": "富途、Moomoo 和老虎的表头都能识别吗？", "acceptedAnswer": {"@type": "Answer", "text": "支持常见中文与英文成交字段，但地区、客户端和导出版本可能不同。请保留原始表头，并用一笔已平仓交易核对数量、手续费及净盈亏。"}}, {"@type": "Question", "name": "免费版能分析多少笔？", "acceptedAnswer": {"@type": "Answer", "text": "当前默认免费版最多分析最近 100 笔交易，展示基础统计及前两项行为诊断；完整六项诊断及报告导出等功能需 Pro。"}}]}</script>
+</head>
+<body class="seo-page">
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand seo-brand" href="./index.html"><span class="brand-logo">TP</span><span class="brand-name">TradePulse <span class="badge-ai">AI</span></span></a>
+      <span class="privacy-pill">本地隐私 · 无需券商授权</span>
+    </header>
+    <main>
+      <section class="seo-hero" aria-labelledby="guide-title">
+        <p class="seo-eyebrow">交易复盘指南 / 富途 / Moomoo / 老虎</p>
+        <h1 id="guide-title">富途牛牛 / Moomoo / 老虎证券交割单免费 AI 复盘与情绪体检</h1>
+        <p class="seo-intro">把历史成交变成可核对的交易复盘。无需向 TradePulse AI 提供券商密码，用本地 CSV 检查盈亏、持仓习惯和亏损后的交易节奏。</p>
+        <a class="btn btn-primary" href="./index.html">免费开始本地复盘 →</a>
+        <p class="muted small">100% 本地文件解析 · 无需登录分析工具。内置分析无需网络；主动使用外部 LLM 教练会向你配置的服务发送复盘摘要。默认免费版最多 100 笔，展示前两项诊断；完整六项诊断与报告导出需 Pro。</p>
+      </section>
+      <section class="card seo-section" aria-labelledby="export-title">
+        <h2 id="export-title">如何导出并导入成交记录</h2>
+        <ol class="seo-steps"><li>富途牛牛 / Moomoo：在桌面客户端进入交易，选择账户及市场，查找历史成交或订单成交记录。Moomoo Legacy 可在 Trade → Toolbox → 对应资产 → History 中点击导出图标；其他版本以实际菜单为准。</li><li>选择日期范围并导出成交明细 CSV，保留股票代码、买卖方向、成交时间、成交数量、成交价格与手续费。应使用已成交记录，不用未成交委托列表或截图。</li><li>老虎证券：在 Tiger Trade 或账户后台的交易记录 / 历史成交 / 结单区域选择账户与日期，查找明细导出。若仅有 PDF 或 XLSX，先在本地表格工具整理为 UTF-8 CSV，保留证券代码、方向、交易时间、数量、成交价和佣金；不同地区与版本的导出入口可能不同。</li><li>打开 TradePulse AI，选择本地 CSV。先核对一笔买入卖出的数量、费用和净盈亏；分账户、分币种分析，并补齐复盘区间之前的开仓成交。</li></ol>
+        <p class="seo-note">支持简体、繁体及部分英文表头。成交会按支持的规则配对为已平仓交易，未配对持仓不会计入。工具不自动换汇，不等同于券商资产结单、税务报表或完整账户收益；不同费用字段应逐笔核对。</p>
+        <p class="muted small">导出入口随地区及版本变化。参考： <a href="https://www.moomoo.com/ca/support/topic10_331">Moomoo 官方导出说明</a></p>
+      </section>
+      <section class="seo-section" aria-labelledby="leaks-title">
+        <h2 id="leaks-title">六类值得核对的行为漏损</h2>
+        <div class="seo-leaks"><article class="card"><h3>Revenge Trading · 报复性交易</h3><p class="muted">检查前一笔亏损平仓后 45 分钟内再次入场。</p></article><article class="card"><h3>Disposition Effect · 处置效应</h3><p class="muted">比较盈利单与亏损单的平均持仓时长，观察是否死扛亏损。</p></article><article class="card"><h3>Tilt Sizing · 情绪加仓</h3><p class="muted">检查亏损后名义仓位异常放大的交易。</p></article><article class="card"><h3>Overtrading · 过度交易</h3><p class="muted">汇总单日三笔及以上交易的频率与净盈亏。</p></article><article class="card"><h3>Toxic Windows · 毒性时段</h3><p class="muted">检查表现较差的星期及浏览器时区下 22:00–04:00 的交易。</p></article><article class="card"><h3>Fee Drag · 手续费磨损</h3><p class="muted">对比已记录手续费与交易利润；缺少费用会影响结论。</p></article></div>
+        <p class="muted small">这些是统计筛查信号。缺少开平仓时间、费用或完整成交会削弱结果；请结合原始记录核对。</p>
+      </section>
+      <section class="card seo-section" aria-labelledby="faq-title">
+        <h2 id="faq-title">常见问题</h2>
+        <details><summary>交割单会上传服务器吗？</summary><p>文件解析与内置规则分析在浏览器本地完成，无需券商密码或 API Key。若要保持本地隐私，请不要主动启用外部 LLM 教练；该功能会向你配置的服务发送复盘摘要。</p></details><details><summary>富途、Moomoo 和老虎的表头都能识别吗？</summary><p>支持常见中文与英文成交字段，但地区、客户端和导出版本可能不同。请保留原始表头，并用一笔已平仓交易核对数量、手续费及净盈亏。</p></details><details><summary>免费版能分析多少笔？</summary><p>当前默认免费版最多分析最近 100 笔交易，展示基础统计及前两项行为诊断；完整六项诊断及报告导出等功能需 Pro。</p></details>
+      </section>
+      <section class="seo-end"><h2>从一份本地交割单开始</h2><a class="btn btn-primary" href="./index.html">免费开始本地复盘 →</a></section>
+    </main>
+    <footer class="footer">
+      <p>更多券商指南 · <a href="./index.html">首页 / 分析工具</a></p>
+      <nav class="guide-links" aria-label="Trade review guides"><a href="./ibkr-trade-analyzer.html">IBKR Flex &amp; Activity</a><a href="./binance-revenge-trading-checker.html">Binance Spot &amp; Futures</a><a href="./mt4-mt5-trade-analyzer.html">MT4 / MT5</a><a href="./okx-bybit-trade-journal.html">OKX &amp; Bybit</a><a href="./revenge-trading-calculator.html">Revenge Trading Calculator</a><a href="./futu-tiger-trade-review.html">富途 / Moomoo / 老虎</a></nav>
+      <p>合规免责声明：仅供教育与个人历史交易数据分析，不构成投资建议、收益承诺、证券推荐或税务意见。行为标签为规则提示，不能证明心理状态；历史模拟不代表未来表现。</p>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free OKX &amp; Bybit CSV Trade Review &amp; Behavioral Audit</title>
+  <meta name="description" content="Build a private OKX or Bybit trade review from CSV exports. Inspect realized PnL, fees, post-loss sizing and trading frequency in your browser.">
+  <link rel="canonical" href="https://mirakalada-sketch.github.io/trade-pulse-ai/okx-bybit-trade-journal.html">
+  <meta property="og:title" content="Free OKX &amp; Bybit CSV Trade Review &amp; Behavioral Audit">
+  <meta property="og:description" content="Build a private OKX or Bybit trade review from CSV exports. Inspect realized PnL, fees, post-loss sizing and trading frequency in your browser.">
+  <meta property="og:url" content="https://mirakalada-sketch.github.io/trade-pulse-ai/okx-bybit-trade-journal.html">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Which OKX CSV fields are recognized?", "acceptedAnswer": {"@type": "Answer", "text": "Supported fill layouts include instId, side, fillTime, fillPx, fillSz and signed fee. Include both opening and closing fills for a matched trade."}}, {"@type": "Question", "name": "Are Bybit fees deducted twice?", "acceptedAnswer": {"@type": "Answer", "text": "The supported Bybit Closed P&L layout treats Closed P&L as net and records opening and closing fees separately. Always verify a sample against your export."}}, {"@type": "Question", "name": "Is this a live exchange sync?", "acceptedAnswer": {"@type": "Answer", "text": "No. You choose a local CSV for each review. No API key, exchange login or automatic account connection is needed."}}]}</script>
+</head>
+<body class="seo-page">
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand seo-brand" href="./index.html"><span class="brand-logo">TP</span><span class="brand-name">TradePulse <span class="badge-ai">AI</span></span></a>
+      <span class="privacy-pill">Local privacy · No broker connection</span>
+    </header>
+    <main>
+      <section class="seo-hero" aria-labelledby="guide-title">
+        <p class="seo-eyebrow">TRADE REVIEW GUIDE / OKX &amp; Bybit</p>
+        <h1 id="guide-title">Free OKX &amp; Bybit CSV Trade Review &amp; Behavioral Audit</h1>
+        <p class="seo-intro">A file-based journal for reviewing exchange execution habits. Import OKX fills or Bybit executions and closed P&amp;L without granting API access.</p>
+        <a class="btn btn-primary" href="./index.html">Start free local analysis →</a>
+        <p class="muted small">100% local file parsing. No analyzer login or API key required. Built-in analysis runs in your browser; optional external LLM coaching sends a review summary to your configured provider only when you request it. The default free plan covers up to 100 trades and two diagnostics; all six diagnostics and report export require Pro.</p>
+      </section>
+      <section class="card seo-section" aria-labelledby="export-title">
+        <h2 id="export-title">Export your history, then review it locally</h2>
+        <ol class="seo-steps"><li>For OKX, sign in on the official website and open Order center, Trading history. Select the product and dates, then Download or Export the trading records as CSV.</li><li>For Bybit on desktop web, open the profile menu, Account, Data Export. Request Trade History or Closed P&amp;L for the relevant product and period, then download the generated file.</li><li>Extract any archive and retain the original CSV headers. OKX fill fields include instId, side, fillTime, fillPx, fillSz and fee; Bybit execution fields include ExecTime, ExecPrice, ExecQty and ExecFee.</li><li>Open TradePulse AI and select one account/product file at a time. For Bybit Closed P&amp;L, retain entry/exit prices, quantity, opening/closing fees and timestamps; compare the imported net result with the exchange.</li></ol>
+        <p class="seo-note">Bybit Closed P&amp;L is treated as already net, so opening and closing fees are not deducted again. Keep settlement currencies separate. A fill export may need earlier opening inventory; do not combine it with a Closed P&amp;L export of the same trades or you may double count.</p>
+        <p class="muted small">Export menus vary by region and version. References:  <a href="https://www.okx.com/en-gb/help/how-to-check-download-order-history-position-history-and-trading-history">OKX history help</a> · <a href="https://www.bybit.com/help-center/article/How-to-Self-Export-Account-Data">Bybit data export help</a></p>
+      </section>
+      <section class="seo-section" aria-labelledby="leaks-title">
+        <h2 id="leaks-title">Six behavioral leaks to investigate</h2>
+        <div class="seo-leaks"><article class="card"><h3>Revenge Trading</h3><p class="muted">Rapid re-entry within 45 minutes after a losing exit.</p></article><article class="card"><h3>Disposition Effect</h3><p class="muted">Compare average holding times for winning and losing trades.</p></article><article class="card"><h3>Tilt Sizing</h3><p class="muted">Flag unusually large notional size after a loss.</p></article><article class="card"><h3>Overtrading</h3><p class="muted">Review days with three or more entries and their combined PnL.</p></article><article class="card"><h3>Toxic Windows</h3><p class="muted">Inspect weak weekdays and the 22:00–04:00 window in the browser’s time zone.</p></article><article class="card"><h3>Fee Drag</h3><p class="muted">Compare recorded fees with trading profit; missing fees weaken the result.</p></article></div>
+        <p class="muted small">These are screening signals. Missing entry/exit times, fees or opening inventory can weaken the results. Reconcile the original records and avoid combining different currencies.</p>
+      </section>
+      <section class="card seo-section" aria-labelledby="faq-title">
+        <h2 id="faq-title">Frequently asked questions</h2>
+        <details><summary>Which OKX CSV fields are recognized?</summary><p>Supported fill layouts include instId, side, fillTime, fillPx, fillSz and signed fee. Include both opening and closing fills for a matched trade.</p></details><details><summary>Are Bybit fees deducted twice?</summary><p>The supported Bybit Closed P&amp;L layout treats Closed P&amp;L as net and records opening and closing fees separately. Always verify a sample against your export.</p></details><details><summary>Is this a live exchange sync?</summary><p>No. You choose a local CSV for each review. No API key, exchange login or automatic account connection is needed.</p></details>
+      </section>
+      <section class="seo-end"><h2>Start with one export. Check one trade.</h2><a class="btn btn-primary" href="./index.html">Start free local analysis →</a></section>
+    </main>
+    <footer class="footer">
+      <p>More broker export guides · <a href="./index.html">Home / Analyzer</a></p>
+      <nav class="guide-links" aria-label="Trade review guides"><a href="./ibkr-trade-analyzer.html">IBKR Flex &amp; Activity</a><a href="./binance-revenge-trading-checker.html">Binance Spot &amp; Futures</a><a href="./mt4-mt5-trade-analyzer.html">MT4 / MT5</a><a href="./okx-bybit-trade-journal.html">OKX &amp; Bybit</a><a href="./revenge-trading-calculator.html">Revenge Trading Calculator</a><a href="./futu-tiger-trade-review.html">富途 / Moomoo / 老虎</a></nav>
+      <p>For educational and personal trade-analytics purposes only; not financial advice. Behavioral flags are rule-based indicators, not proof of intent. Historical simulations do not predict future performance. This is not a tax report.</p>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free IBKR Flex &amp; Activity CSV Trade Analyzer (100% Local Privacy)</title>
+  <meta name="description" content="Analyze IBKR Flex and Activity CSV exports locally. Review closed-trade PnL, fees and revenge trading patterns without sharing brokerage credentials.">
+  <link rel="canonical" href="https://mirakalada-sketch.github.io/trade-pulse-ai/ibkr-trade-analyzer.html">
+  <meta property="og:title" content="Free IBKR Flex &amp; Activity CSV Trade Analyzer (100% Local Privacy)">
+  <meta property="og:description" content="Analyze IBKR Flex and Activity CSV exports locally. Review closed-trade PnL, fees and revenge trading patterns without sharing brokerage credentials.">
+  <meta property="og:url" content="https://mirakalada-sketch.github.io/trade-pulse-ai/ibkr-trade-analyzer.html">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Which IBKR exports can I import?", "acceptedAnswer": {"@type": "Answer", "text": "Supported layouts include Activity CSV Trades sections and Flex CSV fields such as Symbol, DateTime, Quantity, TradePrice and IBCommission. XML Flex exports are not supported."}}, {"@type": "Question", "name": "Do I need an IBKR API token?", "acceptedAnswer": {"@type": "Answer", "text": "No. Download a CSV yourself and select it locally. TradePulse AI does not need your IBKR credentials or a Flex Web Service token."}}, {"@type": "Question", "name": "Why is my imported trade count lower?", "acceptedAnswer": {"@type": "Answer", "text": "Fill-based exports are matched into closed trades. Open positions and unmatched inventory are excluded, and the free plan analyzes up to 100 trades."}}]}</script>
+</head>
+<body class="seo-page">
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand seo-brand" href="./index.html"><span class="brand-logo">TP</span><span class="brand-name">TradePulse <span class="badge-ai">AI</span></span></a>
+      <span class="privacy-pill">Local privacy · No broker connection</span>
+    </header>
+    <main>
+      <section class="seo-hero" aria-labelledby="guide-title">
+        <p class="seo-eyebrow">TRADE REVIEW GUIDE / IBKR Flex &amp; Activity</p>
+        <h1 id="guide-title">Free IBKR Flex &amp; Activity CSV Trade Analyzer (100% Local Privacy)</h1>
+        <p class="seo-intro">Turn Interactive Brokers fills into a private trading review. Import a Flex or Activity CSV and compare your recorded results with behavioral warning signs.</p>
+        <a class="btn btn-primary" href="./index.html">Start free local analysis →</a>
+        <p class="muted small">100% local file parsing. No analyzer login or API key required. Built-in analysis runs in your browser; optional external LLM coaching sends a review summary to your configured provider only when you request it. The default free plan covers up to 100 trades and two diagnostics; all six diagnostics and report export require Pro.</p>
+      </section>
+      <section class="card seo-section" aria-labelledby="export-title">
+        <h2 id="export-title">Export your history, then review it locally</h2>
+        <ol class="seo-steps"><li>In IBKR Client Portal, open Performance &amp; Reports, then Statements. Run an Activity statement for your chosen period and download CSV with the Trades section included.</li><li>For a custom export, open Flex Queries, create an Activity Flex Query and select Trades. Include Symbol, DateTime, Buy/Sell, Quantity, TradePrice and IBCommission; include realized PnL if available.</li><li>Run the saved query for the desired dates and download CSV, not XML. Include opening fills before the review period when needed to match closing fills.</li><li>Open TradePulse AI and select the local CSV. Compare the closed-trade count and a sample net PnL with IBKR before interpreting the audit.</li></ol>
+        <p class="seo-note">Keep each account and currency separate: the analyzer does not perform portfolio currency conversion. Unmatched opening inventory is excluded; a short export can omit the entry needed for a later sale.</p>
+        <p class="muted small">Export menus vary by region and version. References:  <a href="https://www.interactivebrokers.com/support/faq/articles/locate-download-statement-27279116">IBKR statement help</a> · <a href="https://www.interactivebrokers.com/campus/trading-lessons/client-portal-reporting/">IBKR reporting guide</a></p>
+      </section>
+      <section class="seo-section" aria-labelledby="leaks-title">
+        <h2 id="leaks-title">Six behavioral leaks to investigate</h2>
+        <div class="seo-leaks"><article class="card"><h3>Revenge Trading</h3><p class="muted">Rapid re-entry within 45 minutes after a losing exit.</p></article><article class="card"><h3>Disposition Effect</h3><p class="muted">Compare average holding times for winning and losing trades.</p></article><article class="card"><h3>Tilt Sizing</h3><p class="muted">Flag unusually large notional size after a loss.</p></article><article class="card"><h3>Overtrading</h3><p class="muted">Review days with three or more entries and their combined PnL.</p></article><article class="card"><h3>Toxic Windows</h3><p class="muted">Inspect weak weekdays and the 22:00–04:00 window in the browser’s time zone.</p></article><article class="card"><h3>Fee Drag</h3><p class="muted">Compare recorded fees with trading profit; missing fees weaken the result.</p></article></div>
+        <p class="muted small">These are screening signals. Missing entry/exit times, fees or opening inventory can weaken the results. Reconcile the original records and avoid combining different currencies.</p>
+      </section>
+      <section class="card seo-section" aria-labelledby="faq-title">
+        <h2 id="faq-title">Frequently asked questions</h2>
+        <details><summary>Which IBKR exports can I import?</summary><p>Supported layouts include Activity CSV Trades sections and Flex CSV fields such as Symbol, DateTime, Quantity, TradePrice and IBCommission. XML Flex exports are not supported.</p></details><details><summary>Do I need an IBKR API token?</summary><p>No. Download a CSV yourself and select it locally. TradePulse AI does not need your IBKR credentials or a Flex Web Service token.</p></details><details><summary>Why is my imported trade count lower?</summary><p>Fill-based exports are matched into closed trades. Open positions and unmatched inventory are excluded, and the free plan analyzes up to 100 trades.</p></details>
+      </section>
+      <section class="seo-end"><h2>Start with one export. Check one trade.</h2><a class="btn btn-primary" href="./index.html">Start free local analysis →</a></section>
+    </main>
+    <footer class="footer">
+      <p>More broker export guides · <a href="./index.html">Home / Analyzer</a></p>
+      <nav class="guide-links" aria-label="Trade review guides"><a href="./ibkr-trade-analyzer.html">IBKR Flex &amp; Activity</a><a href="./binance-revenge-trading-checker.html">Binance Spot &amp; Futures</a><a href="./mt4-mt5-trade-analyzer.html">MT4 / MT5</a><a href="./okx-bybit-trade-journal.html">OKX &amp; Bybit</a><a href="./revenge-trading-calculator.html">Revenge Trading Calculator</a><a href="./futu-tiger-trade-review.html">富途 / Moomoo / 老虎</a></nav>
+      <p>For educational and personal trade-analytics purposes only; not financial advice. Behavioral flags are rule-based indicators, not proof of intent. Historical simulations do not predict future performance. This is not a tax report.</p>
+    </footer>
+  </div>
+</body>
+</html>

@@ -840,3 +840,38 @@ th {
   .kpi-grid, .diag-grid, .pricing-grid { grid-template-columns: 1fr; }
   .hero-copy h1 { font-size: 24px; }
 }
+
+/* Static export guides: isolated from dashboard layout. */
+.guide-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; }
+.guide-links a, .footer a { color: var(--muted); text-underline-offset: 4px; }
+.guide-links a:hover, .footer a:hover { color: var(--accent-2); }
+.footer-guides { border-top: 1px solid var(--border); padding: 16px 0; }
+.seo-page .app-shell { max-width: 1040px; }
+.seo-page a { text-underline-offset: 4px; }
+.seo-page main a:not(.btn) { color: var(--accent-2); }
+.seo-page .seo-brand { color: var(--text); text-decoration: none; }
+.seo-page .btn { display: inline-flex; text-decoration: none; align-items: center; min-height: 44px; }
+.seo-page a:focus-visible, .seo-page summary:focus-visible, .guide-links a:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 5px; }
+.seo-hero { padding: 56px 0 24px; max-width: 860px; }
+.seo-eyebrow { color: var(--accent-2); font-size: 12px; letter-spacing: .08em; }
+.seo-hero h1 { font-size: clamp(28px, 4.6vw, 46px); line-height: 1.18; letter-spacing: -.025em; margin: 16px 0 24px; overflow-wrap: anywhere; }
+.seo-intro { color: var(--muted); font-size: 18px; max-width: 760px; }
+.seo-hero .small { max-width: 760px; margin-top: 20px; }
+.seo-section { margin-top: 28px; }
+.seo-page h2 { font-size: 23px; margin: 0 0 18px; line-height: 1.35; }
+.seo-page h3 { font-size: 16px; margin: 0 0 8px; }
+.seo-steps { padding-left: 24px; }
+.seo-steps li { padding-left: 6px; margin: 16px 0; }
+.seo-note { border-left: 2px solid var(--accent); padding-left: 16px; color: var(--muted); }
+.seo-leaks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.seo-leaks p { margin: 0; font-size: 14px; }
+.seo-page details { border-top: 1px solid var(--border); padding: 16px 0; }
+.seo-page summary { cursor: pointer; font-weight: 600; }
+.seo-page details p { color: var(--muted); }
+.seo-end { padding: 40px 0 8px; }
+@media (max-width: 640px) {
+  .seo-page .app-shell { padding: 16px 18px 32px; }
+  .seo-hero { padding-top: 30px; }
+  .seo-leaks { grid-template-columns: 1fr; }
+  .seo-page .card { padding: 18px; }
+}
