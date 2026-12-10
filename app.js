@@ -14,6 +14,10 @@ const I18N = {
     loadUsSample: "载入美股/ETF 示例",
     loadCryptoSample: "载入加密货币示例",
     copyShare: "复制社媒分享文案",
+    sharePrivacy: "隐私脱敏 (隐藏金额)",
+    exportShareCard: "导出体检长图 (.png)",
+    shareExported: "分享长图已生成，下载已开始",
+    shareExportFailed: "图片导出失败，请重试",
     exportMd: "导出复盘报告 (.md)",
     kpiNetPnl: "净盈亏 (Net PnL)",
     kpiWinRate: "胜率 (Win Rate)",
@@ -112,6 +116,10 @@ const I18N = {
     loadUsSample: "Load US Stocks / ETF Sample",
     loadCryptoSample: "Load Crypto Sample",
     copyShare: "Copy Social Share Post",
+    sharePrivacy: "Privacy Mode (Hide $)",
+    exportShareCard: "Export Share Card (.png)",
+    shareExported: "Share card ready ? download started",
+    shareExportFailed: "Image export failed. Please try again.",
     exportMd: "Export Report (.md)",
     kpiNetPnl: "Net PnL",
     kpiWinRate: "Win Rate",
@@ -1448,6 +1456,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  document.getElementById("exportShareCardBtn").addEventListener("click", exportShareCard);
+
   document.getElementById("exportReportBtn").addEventListener("click", () => {
     if (!state.analysis) return;
     if (!state.isPro) {
@@ -1549,3 +1559,133 @@ document.addEventListener("DOMContentLoaded", () => {
   // Auto-load US Stocks sample on initial visit so user sees value immediately
   loadSample("us");
 });
+
+/* A strict presentation boundary: never copy diagnostics, filenames or trade notes
+   into this model. Both the renderer and its tests consume these safe fields. */
+function buildShareCardModel(analysis, opts = {}) {
+  const a = analysis;
+  const zh = (opts.lang || state.lang) === "zh";
+  const privacyMode = opts.privacyMode !== false;
+  const finite = v => Number.isFinite(v) ? v : 0;
+  const actual = (a.actualCurve?.length ? a.actualCurve : [0]).map(finite);
+  const simulated = (a.simCurve?.length ? a.simCurve : [0]).map(finite);
+  // Shared absolute-PnL scale, not starting capital: works with losses and zero PnL.
+  const scale = Math.max(1, finite(a.grossProfit) + finite(a.grossLoss));
+  const curve = values => values.map(v => privacyMode ? 100 + v / scale * 100 : v);
+  const lift = (finite(a.simPnl) - finite(a.netPnl)) / scale * 100;
+  const signedPercent = v => `${v > 0 ? "+" : ""}${v.toFixed(1)}%`;
+  const candidates = [
+    ["Revenge Trading", "报复性交易", a.revengeCount, Math.max(0, -finite(a.revengePnl)), "Take a cooldown after losses.", "亏损后设置强制冷静期。"],
+    ["Tilt Sizing", "情绪加仓", a.tiltCount, Math.max(0, -finite(a.tiltPnl)), "Keep position sizes consistent.", "保持仓位规模一致。"],
+    ["Disposition Effect", "处置效应", a.avgWinHold > 0 && a.avgLossHold > a.avgWinHold * 1.15 ? a.losses : 0, finite(a.grossLoss), "Pre-plan exits before entry.", "入场前制定离场计划。"],
+    ["Overtrading", "过度交易", a.overtradeDaysCount, Math.max(0, -finite(a.overtradePnl)), "Set a daily trade limit.", "设定每日交易次数上限。"],
+    ["Toxic Window", "毒性时段", finite(a.worstWdVal) < 0 ? a.weekdayCounts?.[a.worstWd] : 0, Math.max(0, -finite(a.worstWdVal)), "Review your weakest weekday.", "复盘表现最弱的交易日。"],
+    ["Fee Drag", "手续费磨损", a.feeRatio >= 8 ? a.n : 0, Math.max(0, finite(a.totalFees)), "Reduce friction and trading frequency.", "降低摩擦成本与交易频率。"],
+  ].filter(c => c[2] > 0).sort((x, y) => y[3] - x[3]);
+  const top = candidates[0];
+  return {
+    privacyMode, lang: zh ? "zh" : "en", score: Math.max(0, Math.min(100, finite(a.score))),
+    title: zh ? "TradePulse AI · 交易情绪体检报告" : "TradePulse AI · Behavioral Audit",
+    scoreLabel: zh ? "交易纪律评分" : "Discipline Score",
+    privacyLabel: privacyMode ? (zh ? "隐私模式已开启 · 金额已隐藏" : "PRIVACY ON · AMOUNTS HIDDEN") : (zh ? "隐私模式已关闭 · 含金额" : "PRIVACY OFF · AMOUNTS VISIBLE"),
+    kpis: [
+      { label: zh ? "总交易笔数" : "Total Trades", value: String(a.n) },
+      { label: zh ? "胜率" : "Win Rate", value: `${finite(a.winRate).toFixed(1)}%` },
+      { label: zh ? "盈亏比因子" : "Profit Factor", value: a.profitFactor >= 99 ? "∞" : finite(a.profitFactor).toFixed(2) },
+      { label: zh ? "净收益" : "Net Result", value: privacyMode ? (zh ? "已脱敏" : "Masked") : fmtMoney(finite(a.netPnl)) },
+    ],
+    whatIfLabel: zh ? "纪律模拟净收益" : "What-If Disciplined Net P&L",
+    whatIfValue: privacyMode ? `${zh ? "相对提升" : "What-If Lift"}: ${signedPercent(lift)}` : fmtMoney(finite(a.simPnl)),
+    liftNote: zh ? "提升以累计绝对盈亏为基准；模拟不代表未来收益。" : "Lift uses total absolute P&L; simulation is not a forecast.",
+    leakLabel: zh ? "首要行为漏洞 · 按负面盈亏影响排序" : "TOP BEHAVIORAL LEAK · RANKED BY NEGATIVE P&L IMPACT",
+    leak: top ? {
+      title: top[zh ? 1 : 0], count: `${top[2]} ${zh ? "笔 / 日（依类别）" : "trades / days (by category)"}`,
+      insight: `${top[zh ? 5 : 4]} ${privacyMode ? `${zh ? "相对影响" : "Relative impact"}: ${(top[3] / scale * 100).toFixed(1)}%` : `${zh ? "负面盈亏规模" : "Negative P&L exposure"}: ${fmtMoney(-top[3])}`}`,
+    } : { title: zh ? "未检测到明显漏洞" : "No significant leak detected", count: "0", insight: zh ? "继续积累样本，保持纪律。" : "Keep logging trades and following your rules." },
+    chartTitle: zh ? "实际 vs 纪律模拟" : "Actual vs What-If Disciplined",
+    chartNote: privacyMode ? (zh ? "相对盈亏指数 · 起点 100 · 非账户收益率" : "Relative P&L index · starts at 100 · not account returns") : (zh ? "累计净盈亏" : "Cumulative Net P&L"),
+    actualLabel: zh ? "实际曲线" : "Actual Curve", simulatedLabel: zh ? "纪律模拟曲线" : "What-If Disciplined Curve",
+    actualCurve: curve(actual), simCurve: curve(simulated),
+    footer: "mirakalada-sketch.github.io/trade-pulse-ai",
+    disclaimer: "100% Local Privacy · Educational Analytics Only (Not Financial Advice)",
+  };
+}
+
+function renderShareCardCanvas(analysis, opts = {}) {
+  const m = buildShareCardModel(analysis, opts);
+  const canvas = document.createElement("canvas");
+  // Fixed export resolution is independent of screen size and device pixel ratio.
+  canvas.width = 1200; canvas.height = 1500;
+  const c = canvas.getContext("2d");
+  if (!c) throw new Error("Canvas unavailable");
+  const text = (s, x, y, size = 24, color = "#E6EDF7", weight = 400, maxWidth = 1080) => {
+    c.font = `${weight} ${size}px system-ui, 'Microsoft YaHei', sans-serif`;
+    c.fillStyle = color; c.fillText(s, x, y, maxWidth);
+  };
+  const box = (x,y,w,h) => { c.fillStyle = "#131B2E"; c.beginPath(); c.roundRect(x,y,w,h,20); c.fill(); };
+  c.fillStyle = "#0B1020"; c.fillRect(0,0,1200,1500);
+  c.fillStyle = "#3B82F6"; c.fillRect(0,0,1200,8);
+  box(56,50,68,68); text("TP",68,96,32,"#10B981",800);
+  text("TRADEPULSE AI",144,96,30,"#E6EDF7",800);
+  text(m.title,56,170,38,"#E6EDF7",700,1088);
+  text(m.privacyLabel,56,215,20,"#10B981",600);
+  box(56,250,1088,190);
+  text(m.scoreLabel,88,307,25,"#8B9BB4");
+  text(`${m.score} / 100`,88,387,64,"#E6EDF7",800);
+  c.lineWidth = 14; c.strokeStyle = "#25324A"; c.beginPath(); c.arc(1034,345,63,0,Math.PI*2); c.stroke();
+  c.strokeStyle = m.score >= 80 ? "#10B981" : m.score >= 60 ? "#F59E0B" : "#EF4444";
+  c.beginPath(); c.arc(1034,345,63,-Math.PI/2,-Math.PI/2 + Math.PI*2*m.score/100); c.stroke();
+  text(String(m.score),998,359,38,"#E6EDF7",800,80);
+  m.kpis.forEach((k,i) => { const x=56+i*277; box(x,464,257,136); text(k.label,x+18,505,20,"#8B9BB4",400,221); text(k.value,x+18,565,34,"#E6EDF7",700,221); });
+  text(m.whatIfLabel,56,647,23,"#8B9BB4");
+  text(m.whatIfValue,56,695,38,"#10B981",700);
+  text(m.liftNote,56,733,19,"#8B9BB4");
+  box(56,765,1088,190);
+  text(m.leakLabel,80,802,18,"#F59E0B",700,1040);
+  text(m.leak.title,80,856,34,"#E6EDF7",700,760);
+  text(m.leak.count,855,856,20,"#F59E0B",600,260);
+  text(m.leak.insight,80,911,23,"#8B9BB4",400,1035);
+  text(m.chartTitle,56,1008,30,"#E6EDF7",700);
+  text(m.chartNote,56,1043,19,"#8B9BB4");
+  const values = [...m.actualCurve,...m.simCurve];
+  const lo = Math.min(...values), hi = Math.max(...values), span = hi-lo || 1;
+  const y = v => 1290-(v-lo)/span*175;
+  for(let i=0;i<=4;i++) {
+    const value=lo+span*i/4, yy=y(value);
+    c.strokeStyle="#25324A"; c.lineWidth=1; c.beginPath(); c.moveTo(180,yy); c.lineTo(1120,yy); c.stroke();
+    text(m.privacyMode ? value.toFixed(1) : fmtMoney(value),56,yy+6,18,"#8B9BB4",400,116);
+  }
+  const line = (points,color,dashed) => {
+    c.strokeStyle=color; c.lineWidth=5; c.setLineDash(dashed ? [12,8] : []); c.beginPath();
+    points.forEach((v,i) => { const x=180+i/Math.max(1,points.length-1)*940; if(i) c.lineTo(x,y(v)); else c.moveTo(x,y(v)); }); c.stroke(); c.setLineDash([]);
+  };
+  line(m.simCurve,"#10B981",true); line(m.actualCurve,"#3B82F6",false);
+  text("— " + m.actualLabel,180,1340,21,"#3B82F6");
+  text("– – " + m.simulatedLabel,540,1340,21,"#10B981");
+  text(m.footer,56,1418,25,"#E6EDF7",600);
+  text(m.disclaimer,56,1460,20,"#8B9BB4");
+  return canvas;
+}
+
+async function exportShareCard() {
+  if (!state.analysis) return;
+  const button = document.getElementById("exportShareCardBtn");
+  const opts = { lang: state.lang, privacyMode: document.getElementById("sharePrivacyToggle").checked };
+  button.disabled = true;
+  try {
+    if (document.fonts?.ready) await document.fonts.ready;
+    const canvas = renderShareCardCanvas(state.analysis, opts);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+    if (!blob) throw new Error("PNG encoding failed");
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url; link.download = "tradepulse-audit-card.png";
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(t("shareExported"));
+  } catch {
+    showToast(t("shareExportFailed"));
+  } finally {
+    button.disabled = false;
+  }
+}

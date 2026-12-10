@@ -56,6 +56,8 @@
         <span id="datasetMeta" class="muted"></span>
       </div>
       <div class="dataset-actions">
+        <label class="share-privacy-pill"><input id="sharePrivacyToggle" type="checkbox" checked /><span data-i18n="sharePrivacy">隐私脱敏 (隐藏金额)</span></label>
+        <button id="exportShareCardBtn" type="button" class="btn btn-primary" data-i18n="exportShareCard">导出体检长图 (.png)</button>
         <button id="copyShareBtn" class="btn btn-ghost" data-i18n="copyShare">复制社媒分享文案</button>
         <button id="exportReportBtn" class="btn btn-secondary" data-i18n="exportMd">导出复盘报告 (.md)</button>
       </div>
@@ -284,7 +286,7 @@
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="toast hidden"></div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="config.js"></script>
   <script src="app.js"></script>
